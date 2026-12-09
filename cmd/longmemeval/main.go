@@ -34,6 +34,8 @@ type runner struct {
 	stats         *usageStats
 	rerank        bool // use rerankFacts (LLM relevance) instead of rankFacts (term overlap)
 	semantic      bool // use semanticFuseFacts (term overlap RRF-fused with embedding cosine) instead of rankFacts
+	readForce     bool // with readSession: force at least one read before the first answer
+	readSession   bool // answer with a read_session tool over the raw sessions behind the facts (answerWithReads)
 	temporalBoost bool // within semanticFuseFacts, RRF-fuse a third date-proximity channel for single-anchor relative-date questions; no-op unless semantic is also set
 }
 
@@ -58,6 +60,8 @@ func main() {
 		raw           = flag.Bool("raw", false, "CONTROL: skip the lens, the typed store, defn and ranking entirely -- hand the answerer the chat history verbatim. Same answerer, same judge, same temperature. If this matches the pipeline's score, the pipeline is not earning its keep on this dataset, which is the one comparison every number here has been missing.")
 		rerank        = flag.Bool("rerank", true, "retrieve by LLM relevance judgment (one Haiku call per question, cmd/query's already-shipped winze_recall reranker mechanism ported to facts) on top of whatever -semantic is set to. Default as of 2026-09-10: with -semantic (also default), the LLM's candidate pool is drawn from the semantic-fused order (rerankFusedFacts) instead of plain term overlap -- fixes the rerankCap blind spot at the source (term overlap can score a genuinely relevant fact at 0 on a plural/synonym mismatch, excluding it from the LLM's pool before the LLM ever sees it) rather than just widening the cap, which previously regressed net -6 by asking Haiku to rank too long a list. Measured against every question currently wrong under -semantic alone: 14/59 (24%) flip to correct, spanning five of six question types. A same-day regression check against the 30-question sample used throughout this file (25/30 both before and after, zero regressions, zero incidental changes) found no downside signal, though that check is n=30, not a full-500 confirmation. Pass -rerank=false to recover plain -semantic. With -semantic=false too, this is the original rerankFacts: LLM judgment over a plain-term-overlap-prefiltered pool. Reuses the already-extracted, already-cached fact set -- costs one small rerank call on top of an otherwise-warm run, zero re-extraction. Fails open to the next-strongest channel available on any rerank error.")
 		semanticFlag  = flag.Bool("semantic", true, "retrieve via RRF fusion of term-overlap and embedding-cosine ranking (local ollama, all-minilm by default -- override with WINZE_EMBED_MODEL) instead of rankFacts's term overlap alone. Default as of 2026-09-10: measured 441/500 (88.2%) vs term-overlap's 409/500 (81.8%) on the identical full 500-haystack-question set, diffed flip by flip (44 wins, 12 regressions, every regression individually read) -- the strongest-evidenced retrieval mode this project has, and there was no reason left for it to still require an explicit flag. Pass -semantic=false to recover the old term-overlap-only baseline for an A/B comparison. Targets the class of miss term overlap structurally can't reach: real signal present with zero vocabulary overlap between the question and the fact (see ROADMAP.md's 35a27287 finding). Embeddings are disk-cached by content hash exactly like extraction, so a warm rerun costs nothing and a cold run pays one local ollama call per fact, not an API call. Fails open to rankFacts if ollama is unreachable.")
+		readForce     = flag.Bool("read-force", false, "with -read-session, force at least one session read before the answerer may answer (tool_choice any on the first turn).")
+		readSession   = flag.Bool("read-session", false, "give the answerer a read_session tool: facts are tagged with a neutral session alias and the answerer may read up to maxSessionReads raw sessions before answering (answerWithReads, readsession.go). Targets the misses where extraction dropped or misread the deciding detail. On the 47 oracle questions where the facts-only answerer and the -raw control disagreed, optional reads recovered 7 of its 21 misses vs 6 for a no-tool rerun; -read-force recovered 12 with none lost. Costs answer calls only; extraction is unchanged.")
 		temporalBoost = flag.Bool("temporal-boost", false, "within -semantic, RRF-fuse a third date-proximity channel for questions that resolve to a single relative-date anchor (\"two weeks ago\", \"last Saturday\", a named holiday) -- see resolveAnchorDate, temporal.go. Deliberately excludes order/sequence and event-to-event questions, which need multi-event coverage rather than one guessed anchor. Not yet promoted to default: a targeted --only run against the 18 currently-wrong temporal-reasoning questions found only one fix (gpt4_e414231f) that held across a repeat run -- two more flipped in one run but not the other, indistinguishable from this project's own documented run-to-run answer/judge noise at this sample size. No-op without -semantic, since it only wires into semanticFuseFacts. Pure local scoring, no LLM call, no re-extraction.")
 		conc          = flag.Int("concurrency", 8, "questions run at once. The loop is ~99% blocked on the API -- 12.5s extract + 2.5s answer + 1.1s judge against 0.9s of winze machinery per question -- so this is close to a linear speedup until the API rate limit or the per-question `go build` becomes the constraint. 1 restores the old serial behaviour, which is what a concurrency bug should be diffed against.")
 		only          = flag.String("only", "", "comma-separated question ids (prefixes ok) to run instead of the per-type quota. For testing a hypothesis about specific failures without paying for the whole subset -- a lensVersion bump makes every question cold, so a six-question check costs six extractions rather than sixty.")
@@ -167,6 +171,8 @@ func main() {
 		rerank:        *rerank,
 		semantic:      *semanticFlag,
 		temporalBoost: *temporalBoost,
+		readSession:   *readSession,
+		readForce:     *readForce,
 	}
 
 	if *batch && !*raw {
@@ -257,7 +263,16 @@ func (r *runner) runQuestion(q Question, k int) (resultRow, error) {
 
 	// Answer.
 	tAns := nowNS()
-	ans, err := r.answer(q.Question, q.QuestionDate, retrieved)
+	var ans string
+	if r.readSession {
+		var reads []string
+		ans, reads, err = r.answerWithReads(q, retrieved)
+		if err == nil {
+			fmt.Fprintf(os.Stderr, "reads %s %d %v\n", q.QuestionID, len(reads), reads)
+		}
+	} else {
+		ans, err = r.answer(q.Question, q.QuestionDate, retrieved)
+	}
 	if err != nil {
 		return row, err
 	}
