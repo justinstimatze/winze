@@ -1780,7 +1780,7 @@ func generateGroupConnection(client anthropic.Client, sharedPrefix string, group
 		apiTemp = 1.0
 	}
 	resp, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-		Model:       anthropic.ModelClaudeSonnet4_5,
+		Model:       anthropic.ModelClaudeSonnet5_5,
 		MaxTokens:   maxTokens,
 		Temperature: anthropic.Float(apiTemp),
 		System:      sharedSystemBlock(sharedPrefix),
@@ -1791,7 +1791,7 @@ func generateGroupConnection(client anthropic.Client, sharedPrefix string, group
 	if err != nil {
 		return TripConnection{}, fmt.Errorf("API error: %w", err)
 	}
-	recordActualUsage(string(anthropic.ModelClaudeSonnet4_5), usageOf(resp.Usage))
+	recordActualUsage(string(anthropic.ModelClaudeSonnet5_5), usageOf(resp.Usage))
 	logCacheEffect("group-trip", resp.Usage)
 
 	var narrative string

@@ -102,7 +102,7 @@ func runIrrelevanceAudit(dir string, n int, jsonOut bool, useHaiku, requireSnipp
 	}
 	client := anthropic.NewClient(option.WithAPIKey(apiKey))
 
-	model := anthropic.ModelClaudeSonnet4_5
+	model := anthropic.ModelClaudeSonnet5_5
 	modelName := "sonnet-4-5"
 	if useHaiku {
 		model = anthropic.ModelClaudeHaiku4_5
