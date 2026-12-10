@@ -83,8 +83,8 @@ func runBatch(ctx context.Context, client anthropic.Client, cacheDir string, job
 			// back in arbitrary order and this is what re-associates them.
 			CustomID: j.key,
 			Params: anthropic.MessageBatchNewParamsRequestParams{
-				Model:       anthropic.ModelClaudeHaiku4_5,
-				MaxTokens:   4096,
+				Model:     anthropic.ModelClaudeHaiku4_5,
+				MaxTokens: 4096,
 				//lint:ignore SA1019 Haiku 4.5 predates the temperature removal; 0 keeps extraction runs reproducible.
 				Temperature: anthropic.Float(0),
 				System: []anthropic.TextBlockParam{{
