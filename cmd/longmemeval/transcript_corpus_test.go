@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -27,7 +28,7 @@ func TestReadProjectTranscriptsAgainstTheRealCorpus(t *testing.T) {
 		if err != nil {
 			t.Skip("no home dir")
 		}
-		dir = filepath.Join(home, ".claude", "projects", "-home-gas6amus-Documents")
+		dir = filepath.Join(home, ".claude", "projects", strings.ReplaceAll(filepath.Join(home, "Documents"), string(filepath.Separator), "-"))
 	}
 	if _, err := os.Stat(dir); err != nil {
 		t.Skipf("no transcript corpus at %s", dir)

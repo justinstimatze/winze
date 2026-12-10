@@ -1730,7 +1730,7 @@ local, ephemeral benchmark store." The two are different bars — nothing
 about this harness commits, publishes, or quotes session content anywhere;
 it computes an aggregate number and deletes the scratch store. Corrected,
 the corpus widened to 6 sources (the 4 above plus `freshet`, private, and
-the harness's own default `~/.claude/projects/-home-gas6amus-Documents`
+the harness's own default `~/.claude/projects/<home-Documents>`
 directory, 168 general-session transcripts) — 217 transcripts total, still
 deliberately excluding `stope` and `publicai`, both of which carry their own
 standing rule beyond ordinary repo-privacy. Result at n=40 (of 173 usable,

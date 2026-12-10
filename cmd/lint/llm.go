@@ -19,6 +19,7 @@ import (
 	"github.com/anthropics/anthropic-sdk-go/option"
 	"github.com/justinstimatze/winze/internal/astutil"
 	"github.com/justinstimatze/winze/internal/dotenv"
+	"github.com/justinstimatze/winze/internal/toolforce"
 )
 
 type llmBudget struct {
@@ -294,15 +295,14 @@ func callLLMForContradictions(prompt string, budget llmBudget) ([]llmFinding, er
 	tool := anthropic.ToolUnionParamOfTool(schema, "report_contradictions")
 
 	client := anthropic.NewClient(option.WithAPIKey(key))
-	resp, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-		Model:      model,
-		MaxTokens:  int64(budget.maxTokens),
-		Tools:      []anthropic.ToolUnionParam{tool},
-		ToolChoice: anthropic.ToolChoiceParamOfTool("report_contradictions"),
+	resp, err := client.Messages.New(context.Background(), toolforce.Forced(anthropic.MessageNewParams{
+		Model:     model,
+		MaxTokens: int64(budget.maxTokens),
+		Tools:     []anthropic.ToolUnionParam{tool},
 		Messages: []anthropic.MessageParam{
 			anthropic.NewUserMessage(anthropic.NewTextBlock(prompt)),
 		},
-	})
+	}, "report_contradictions"))
 	if err != nil {
 		return nil, fmt.Errorf("API error: %w", err)
 	}

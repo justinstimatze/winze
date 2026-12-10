@@ -12,6 +12,7 @@ import (
 	"github.com/anthropics/anthropic-sdk-go"
 	"github.com/anthropics/anthropic-sdk-go/option"
 	"github.com/justinstimatze/winze/internal/corpusparse"
+	"github.com/justinstimatze/winze/internal/toolforce"
 )
 
 // predicateCandidate is one promotable predicate the LLM proposes after
@@ -96,15 +97,14 @@ func proposeCandidates(entries []tripIsolated, existing []string, minCluster int
 	tool := anthropic.ToolUnionParamOfTool(schema, "report_candidates")
 
 	client := anthropic.NewClient(option.WithAPIKey(key))
-	resp, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-		Model:      modelID,
-		MaxTokens:  8192,
-		Tools:      []anthropic.ToolUnionParam{tool},
-		ToolChoice: anthropic.ToolChoiceParamOfTool("report_candidates"),
+	resp, err := client.Messages.New(context.Background(), toolforce.Forced(anthropic.MessageNewParams{
+		Model:     modelID,
+		MaxTokens: 8192,
+		Tools:     []anthropic.ToolUnionParam{tool},
 		Messages: []anthropic.MessageParam{
 			anthropic.NewUserMessage(anthropic.NewTextBlock(prompt)),
 		},
-	})
+	}, "report_candidates"))
 	if err != nil {
 		return nil, fmt.Errorf("anthropic API error: %w", err)
 	}

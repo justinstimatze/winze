@@ -22,6 +22,8 @@ type hookInput struct {
 	HookEventName  string `json:"hook_event_name"`
 	Prompt         string `json:"prompt"`
 	TranscriptPath string `json:"transcript_path"`
+	SessionID      string `json:"session_id"`
+	Source         string `json:"source"` // SessionStart: startup, resume, clear, compact
 }
 
 type queryHit struct {
@@ -56,14 +58,21 @@ func runRecallHook() {
 	if data, err := readAllStdin(); err == nil && len(data) > 0 {
 		_ = json.Unmarshal(data, &in)
 	}
+	// No store here: winze-query would start only to fail, so stay silent now.
+	if !storeRootConfigured() {
+		return
+	}
 
 	switch in.HookEventName {
 	case "UserPromptSubmit":
 		if strings.TrimSpace(in.Prompt) == "" {
 			return
 		}
-		emitAssociativeRecall(in.Prompt)
+		emitAssociativeRecall(in.Prompt, in.SessionID)
 	case "SessionStart", "":
+		if in.Source == "compact" {
+			clearRecallSeen(in.SessionID)
+		}
 		emitDigest()
 	default:
 		// Unknown event — stay silent rather than guess.
@@ -77,7 +86,10 @@ func runRecallHook() {
 // corpus-independent relevance cutoff that BM25's IDF-dependent score lacks.
 // If the embedder (ollama) is down the query fails and the hook stays silent —
 // recall degrades, it never blocks a prompt.
-func emitAssociativeRecall(prompt string) {
+//
+// Within one session (sessionID) a memory already injected is skipped unless it
+// clears recallRepeatScore; a compaction clears that record.
+func emitAssociativeRecall(prompt, sessionID string) {
 	res, err := runQueryJSON("--semantic", prompt)
 	if err != nil || len(res.Hits) == 0 {
 		return
@@ -88,18 +100,11 @@ func emitAssociativeRecall(prompt string) {
 			floor = f
 		}
 	}
-	var hits []queryHit
-	for _, h := range res.Hits {
-		if h.Score >= floor {
-			hits = append(hits, h)
-		}
-		if len(hits) >= recallTopN {
-			break
-		}
-	}
+	hits := selectHits(res.Hits, loadRecallSeen(sessionID), floor)
 	if len(hits) == 0 {
 		return
 	}
+	addRecallSeen(sessionID, hits)
 	var b strings.Builder
 	b.WriteString("winze-memory — associative recall on this prompt (use winze_recall to dig, winze_remember to add):\n")
 	for _, h := range hits {
