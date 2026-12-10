@@ -9,6 +9,7 @@ import (
 
 	"github.com/anthropics/anthropic-sdk-go"
 	"github.com/anthropics/anthropic-sdk-go/option"
+	"github.com/justinstimatze/winze/internal/toolforce"
 )
 
 // finding is one rot signal surfaced by the probe. Never auto-fixes — the
@@ -73,15 +74,14 @@ func runProbe(samples []neighborhood, model string) ([]finding, error) {
 	tool := anthropic.ToolUnionParamOfTool(schema, "report_findings")
 
 	client := anthropic.NewClient(option.WithAPIKey(key))
-	resp, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-		Model:      modelID,
-		MaxTokens:  4096,
-		Tools:      []anthropic.ToolUnionParam{tool},
-		ToolChoice: anthropic.ToolChoiceParamOfTool("report_findings"),
+	resp, err := client.Messages.New(context.Background(), toolforce.Forced(anthropic.MessageNewParams{
+		Model:     modelID,
+		MaxTokens: 4096,
+		Tools:     []anthropic.ToolUnionParam{tool},
 		Messages: []anthropic.MessageParam{
 			anthropic.NewUserMessage(anthropic.NewTextBlock(prompt)),
 		},
-	})
+	}, "report_findings"))
 	if err != nil {
 		return nil, fmt.Errorf("anthropic API error: %w", err)
 	}

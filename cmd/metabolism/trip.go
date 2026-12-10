@@ -29,6 +29,7 @@ import (
 	"github.com/anthropics/anthropic-sdk-go/option"
 	"github.com/justinstimatze/winze/internal/astutil"
 	"github.com/justinstimatze/winze/internal/defndb"
+	"github.com/justinstimatze/winze/internal/toolforce"
 )
 
 // --- trip types ---
@@ -1960,16 +1961,15 @@ func extractFirstSentence(s string) string {
 // JSON. The model cannot free-form — it must emit tool_use with schema-valid
 // input, eliminating parse failures and invalid enums by construction.
 func callToolUse(client anthropic.Client, prompt string, tool anthropic.ToolUnionParam, model anthropic.Model, temp float64, maxTokens int64) (json.RawMessage, error) {
-	resp, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
+	resp, err := client.Messages.New(context.Background(), toolforce.Forced(anthropic.MessageNewParams{
 		Model:       model,
 		MaxTokens:   maxTokens,
 		Temperature: anthropic.Float(temp),
 		Tools:       []anthropic.ToolUnionParam{tool},
-		ToolChoice:  anthropic.ToolChoiceParamOfTool(tool.OfTool.Name),
 		Messages: []anthropic.MessageParam{
 			anthropic.NewUserMessage(anthropic.NewTextBlock(prompt)),
 		},
-	})
+	}, tool.OfTool.Name))
 	if err != nil {
 		return nil, fmt.Errorf("API error: %w", err)
 	}

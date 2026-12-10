@@ -13,6 +13,7 @@ import (
 	"github.com/anthropics/anthropic-sdk-go"
 	"github.com/anthropics/anthropic-sdk-go/option"
 	"github.com/justinstimatze/winze/internal/defndb"
+	"github.com/justinstimatze/winze/internal/toolforce"
 )
 
 // promotedClaim carries enough context about a trip-promoted claim to
@@ -258,14 +259,13 @@ Call check_contradiction with your verdict, the conflicting existing-claim var n
 
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	resp, err := client.Messages.New(ctx, anthropic.MessageNewParams{
+	resp, err := client.Messages.New(ctx, toolforce.Forced(anthropic.MessageNewParams{
 		Model:       anthropic.ModelClaudeHaiku4_5,
 		MaxTokens:   256,
 		Temperature: anthropic.Float(0.0),
 		Tools:       []anthropic.ToolUnionParam{tool},
-		ToolChoice:  anthropic.ToolChoiceParamOfTool("check_contradiction"),
 		Messages:    []anthropic.MessageParam{anthropic.NewUserMessage(anthropic.NewTextBlock(prompt))},
-	})
+	}, "check_contradiction"))
 	if err != nil {
 		return "", fmt.Sprintf("llm error: %v", err)
 	}
