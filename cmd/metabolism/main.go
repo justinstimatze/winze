@@ -1323,7 +1323,7 @@ State your final classification: irrelevant, corroborated, or challenged.`,
 		hypothesis, brief, strings.Join(sourceDescriptions, "\n"))
 
 	resp, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-		Model:     anthropic.ModelClaudeSonnet4_5,
+		Model:     anthropic.ModelClaudeSonnet5_5,
 		MaxTokens: 1024,
 		System:    sharedSystemBlock(sharedPrefix),
 		Messages: []anthropic.MessageParam{
@@ -1333,7 +1333,7 @@ State your final classification: irrelevant, corroborated, or challenged.`,
 	if err != nil {
 		return "", err
 	}
-	recordActualUsage(string(anthropic.ModelClaudeSonnet4_5), usageOf(resp.Usage))
+	recordActualUsage(string(anthropic.ModelClaudeSonnet5_5), usageOf(resp.Usage))
 	logCacheEffect("resolve", resp.Usage)
 
 	raw := ""
