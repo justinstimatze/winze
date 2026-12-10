@@ -9,7 +9,7 @@ require (
 	github.com/justinstimatze/defn v0.26.97
 	github.com/justinstimatze/gozim v0.2.1
 	github.com/justinstimatze/onsetter v0.10.3
-	github.com/mark3labs/mcp-go v1.0.0
+	github.com/mark3labs/mcp-go v1.1.1
 	golang.org/x/tools v0.50.0
 	gopkg.in/yaml.v2 v2.4.0
 )
