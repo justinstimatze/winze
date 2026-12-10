@@ -106,7 +106,7 @@ func runBatch(ctx context.Context, client anthropic.Client, cacheDir string, job
 	// Poll rather than stream: the batch endpoint has no push, and a benchmark
 	// run has nothing better to do while it waits.
 	for {
-		b, err := client.Messages.Batches.Get(ctx, batch.ID)
+		b, err := client.Messages.Batches.Get(ctx, batch.ID, anthropic.MessageBatchGetParams{})
 		if err != nil {
 			return nil, fmt.Errorf("batch poll: %w", err)
 		}
@@ -124,7 +124,7 @@ func runBatch(ctx context.Context, client anthropic.Client, cacheDir string, job
 	}
 
 	var empty []batchJob
-	stream := client.Messages.Batches.ResultsStreaming(ctx, batch.ID)
+	stream := client.Messages.Batches.ResultsStreaming(ctx, batch.ID, anthropic.MessageBatchResultsParams{})
 	for stream.Next() {
 		res := stream.Current()
 		job, ok := byKey[res.CustomID]
