@@ -24,7 +24,7 @@ func TestSelfRecallDecaysWithCorpusGrowth(t *testing.T) {
 	}
 	dir := os.Getenv("WINZE_TRANSCRIPT_DIR")
 	if dir == "" {
-		dir = filepath.Join(home, ".claude", "projects", "-home-gas6amus-Documents")
+		dir = filepath.Join(home, ".claude", "projects", strings.ReplaceAll(filepath.Join(home, "Documents"), string(filepath.Separator), "-"))
 	}
 	if _, err := os.Stat(dir); err != nil {
 		t.Skipf("no transcript corpus at %s", dir)
