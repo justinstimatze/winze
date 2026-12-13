@@ -87,8 +87,8 @@ func runRecallHook() {
 // If the embedder (ollama) is down the query fails and the hook stays silent —
 // recall degrades, it never blocks a prompt.
 //
-// Within one session (sessionID) a memory already injected is skipped unless it
-// clears recallRepeatScore; a compaction clears that record.
+// Within one session (sessionID) a memory already injected is skipped, because
+// its text is still in context; a compaction clears that record.
 func emitAssociativeRecall(prompt, sessionID string) {
 	res, err := runQueryJSON("--semantic", prompt)
 	if err != nil || len(res.Hits) == 0 {

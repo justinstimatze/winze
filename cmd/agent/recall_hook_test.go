@@ -39,13 +39,13 @@ func TestSelectHitsFloorAndCap(t *testing.T) {
 	sameNames(t, selectHits(res, nil, 0.35), "a", "b", "c")
 }
 
-func TestSelectHitsSkipsSeenUnlessStrong(t *testing.T) {
+func TestSelectHitsSkipsSeenAtAnyScore(t *testing.T) {
 	res := []queryHit{
 		hit("strong", "a strong match", 0.6), hit("weak", "a weak repeat", 0.45),
 		hit("fresh", "something new", 0.4),
 	}
 	seen := map[string]bool{"strong": true, "weak": true}
-	sameNames(t, selectHits(res, seen, 0.35), "strong", "fresh")
+	sameNames(t, selectHits(res, seen, 0.35), "fresh")
 }
 
 func TestSelectHitsDropsNearDuplicateBriefs(t *testing.T) {

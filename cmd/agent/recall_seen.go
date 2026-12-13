@@ -8,10 +8,6 @@ import (
 	"time"
 )
 
-// recallRepeatScore is the higher floor a memory already injected this session
-// must clear to be injected again. Below it, the session already holds the text.
-const recallRepeatScore = 0.55
-
 // briefDupJaccard is the word-set overlap at which two briefs count as the same
 // memory said twice, and only the higher-ranked one is injected.
 const briefDupJaccard = 0.8
@@ -21,9 +17,8 @@ const briefDupJaccard = 0.8
 const recallSeenMaxAge = 7 * 24 * time.Hour
 
 // selectHits picks up to recallTopN hits from res (sorted by score, best first)
-// that clear floor, skipping a memory the session has already seen unless it
-// clears recallRepeatScore, and skipping a brief that near-duplicates one
-// already picked.
+// that clear floor, skipping a memory the session has already seen, whatever
+// its score, and skipping a brief that near-duplicates one already picked.
 func selectHits(res []queryHit, seen map[string]bool, floor float64) []queryHit {
 	var picked []queryHit
 	var pickedWords []map[string]bool
@@ -31,7 +26,7 @@ func selectHits(res []queryHit, seen map[string]bool, floor float64) []queryHit 
 		if len(picked) >= recallTopN {
 			break
 		}
-		if !clearsFloor(h, seen, floor) {
+		if seen[h.Name] || h.Score < floor {
 			continue
 		}
 		words := briefWords(h.Brief)
@@ -42,14 +37,6 @@ func selectHits(res []queryHit, seen map[string]bool, floor float64) []queryHit 
 		pickedWords = append(pickedWords, words)
 	}
 	return picked
-}
-
-// clearsFloor: a new memory needs floor, a repeat needs recallRepeatScore.
-func clearsFloor(h queryHit, seen map[string]bool, floor float64) bool {
-	if seen[h.Name] {
-		return h.Score >= recallRepeatScore && h.Score >= floor
-	}
-	return h.Score >= floor
 }
 
 func nearDuplicate(words map[string]bool, picked []map[string]bool) bool {
