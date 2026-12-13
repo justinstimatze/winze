@@ -2,9 +2,7 @@
 
 [![CI](https://github.com/justinstimatze/winze/actions/workflows/ci.yml/badge.svg)](https://github.com/justinstimatze/winze/actions/workflows/ci.yml)
 
-A knowledge base that sleeps, dreams, and trips.
-
-The agent-memory field splits on one line: everything that retrieves does it over something authored first. [Letta/MemGPT](https://github.com/letta-ai/letta) promotes to a tier, [mem0](https://github.com/mem0ai/mem0) extracts facts through a pipeline, Claude Code's own memory and Anthropic's `memory_20250818` tool wait on a human or agent to write a file, Cursor and Windsurf keep short auto-notes explicitly not meant to answer "what did we do yesterday." Nobody does automatic, derived retrieval over a user's raw session history with no authoring step — and winze doesn't either; it's a curated store like the rest of the field (see [docs/sota-memory-systems-survey-2026-08-31.md](docs/sota-memory-systems-survey-2026-08-31.md)). What curation buys, with `go build` as the enforcement mechanism instead of a database schema: a citation to a code symbol or another claim fails the build the moment it goes stale, contested theories are first-class structure instead of prose, and an automated metabolism loop evolves the KB while you're away — seeking disconfirming evidence, generating speculative connections, and auditing its own cognitive biases. None of the systems above are multi-writer at all — winze is: concurrent agent sessions across separate git worktrees can write into one shared store without corrupting it, because the same compiler gate that catches a stale reference also turns a silent duplicate concept into a build error instead of two competing wiki pages. Running today, not hypothetical: a real project shares one store across 11 concurrent worktrees. See [docs/multi-session-write-shape.md](docs/multi-session-write-shape.md).
+A knowledge base written as Go source, where a reference to something that no longer exists fails the build.
 
 Knowledge looks like code. Entities are typed constants, claims are variable declarations, predicates are generic types. Put the wrong entity type in a relationship slot and it doesn't compile. Standard tooling works unchanged: LSP, `go/ast`, CI, code review, `git blame`. Every improvement to Claude Code, OpenClaw, Cursor, or Devin directly benefits this knowledge base — no adapter required.
 
@@ -16,12 +14,39 @@ Concept→concept links, claim→source provenance, and doc→code references ar
 same shape — a citation with a type the build keeps honest. A documentation
 entity can cite a live code symbol *by value* (`winze_self.go` does this on
 winze's own internals): rename or delete the symbol and the KB stops compiling.
-Most tools in this space *detect* drift after the fact and route a proposed fix
-through human approval; winze *prevents* it — a stale reference is a build
-error, not something a reviewer might notice. The format is an implementation
-detail: a user adds and queries knowledge by talking to an agent that maps the
+A stale reference is a build error, so nobody has to notice it in review. The
+format is an implementation detail: a user adds and queries knowledge by talking to an agent that maps the
 conversation to a typed claim behind the gate, and never needs to know it is
 code. See [docs/typed-citation.md](docs/typed-citation.md).
+
+## Agent memory (optional)
+
+`winze-agent` gives a coding agent tools to write to a store and recall from it,
+plus Claude Code hooks that add recalled facts to each prompt and block writes to
+Claude Code's own memory files. The hooks are optional and can be used
+separately. A repository opts in with `git config winze.store <path>`; without a
+configured store, the guard lets native memory writes through. See
+[docs/agent.md](docs/agent.md).
+
+Recall only returns what was written. If nothing new is written to a store, the
+hooks keep showing old facts, so remove the setting when a project stops using it.
+
+As agent memory, winze has not beaten giving the model the raw chat history. On
+LongMemEval:
+
+| Test set | winze | Raw history |
+|---|---|---|
+| Oracle: only the sessions that hold the answer, same answer prompt | 450/500 | 455/500 |
+| Full: distractor sessions included | 444/500 | not run |
+
+A later change to the answer prompt took winze to 460 on the oracle set, but the
+raw-history control was not rerun with it. These runs are logged in
+[ROADMAP.md](ROADMAP.md); [docs/benchmark.md](docs/benchmark.md) covers the method
+and earlier runs.
+
+Several sessions can write to one store from separate git worktrees. See
+[docs/multi-session-write-shape.md](docs/multi-session-write-shape.md) for how that
+works and what it has been tested on.
 
 ## Where this is headed
 
