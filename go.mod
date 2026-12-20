@@ -7,7 +7,7 @@ require (
 	github.com/charmbracelet/bubbletea v1.3.10
 	github.com/charmbracelet/lipgloss v1.1.1
 	github.com/justinstimatze/defn v0.26.97
-	github.com/justinstimatze/gozim v0.2.1
+	github.com/justinstimatze/gozim v0.2.5
 	github.com/justinstimatze/onsetter v0.10.3
 	github.com/mark3labs/mcp-go v1.8.0
 	golang.org/x/tools v0.54.0

@@ -96,8 +96,8 @@ github.com/json-iterator/go v1.1.12 h1:PV8peI4a0ysnczrg+LtxykD8LfKY9ML6u2jnxaEnr
 github.com/json-iterator/go v1.1.12/go.mod h1:e30LSqwooZae/UwlEbR2852Gd8hjQvJoHmT4TnhNGBo=
 github.com/justinstimatze/defn v0.26.97 h1:XDyufwo9wEtr4i8oynEBCletWqUeITP+aiusQfMKYEA=
 github.com/justinstimatze/defn v0.26.97/go.mod h1:gtiSfWScuxUhIiY6kikw1ip/XI5opDZbHsJh/GV32so=
-github.com/justinstimatze/gozim v0.2.1 h1:yQFGfxHsbkXE/iapxm7vHf/2U2H7bl2Xf9/1doi7/VI=
-github.com/justinstimatze/gozim v0.2.1/go.mod h1:/qRz7zUSgcxuFnnwRLegObS0tm7dVvRX/OQWa1eKGN0=
+github.com/justinstimatze/gozim v0.2.5 h1:TAPxrz+jg6tcQoRu73hJ5VTLWwsRoriPSdAMC3djWL4=
+github.com/justinstimatze/gozim v0.2.5/go.mod h1:mL4TE6c2zcNTbdhIze3hmU1eqkLFeVjkBvpQ+HMSj6k=
 github.com/justinstimatze/onsetter v0.10.3 h1:MS6yPodrMifA6b0H3MtiKJGD7e0VbANvv7HmjW013D0=
 github.com/justinstimatze/onsetter v0.10.3/go.mod h1:7xNAdgyigzF1gZ9lnVdNkadcgjcn/p3y7t5ip7WFYiw=
 github.com/klauspost/compress v1.20.2 h1:v5tiZvm1KGLyg5d5oXdXe3lsSPrbEUiKoXGia//I7Qo=
