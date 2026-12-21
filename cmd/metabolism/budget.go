@@ -331,9 +331,15 @@ type modelPricing struct {
 	cacheWritePerMTok float64
 }
 
+// sonnetModel is the Sonnet every metabolism call uses. A string because the
+// pinned SDK has no constant for it.
+const sonnetModel = "claude-sonnet-5-6"
+
 var pricingByModel = map[string]modelPricing{
 	"claude-sonnet-4-5":            {inputPerMTok: 3.00, outputPerMTok: 15.00, cacheReadPerMTok: 0.30, cacheWritePerMTok: 6.00},
 	"claude-sonnet-4-5-2025-09-29": {inputPerMTok: 3.00, outputPerMTok: 15.00, cacheReadPerMTok: 0.30, cacheWritePerMTok: 6.00},
+	"claude-sonnet-5-6":            {inputPerMTok: 2.00, outputPerMTok: 10.00, cacheReadPerMTok: 0.10, cacheWritePerMTok: 4.00},
+	"claude-sonnet-5-5":            {inputPerMTok: 2.00, outputPerMTok: 10.00, cacheReadPerMTok: 0.10, cacheWritePerMTok: 4.00},
 	"claude-sonnet-4-6":            {inputPerMTok: 3.00, outputPerMTok: 15.00, cacheReadPerMTok: 0.30, cacheWritePerMTok: 6.00},
 	"claude-haiku-4-5":             {inputPerMTok: 1.00, outputPerMTok: 5.00, cacheReadPerMTok: 0.10, cacheWritePerMTok: 2.00},
 	"claude-haiku-4-5-20251001":    {inputPerMTok: 1.00, outputPerMTok: 5.00, cacheReadPerMTok: 0.10, cacheWritePerMTok: 2.00},
