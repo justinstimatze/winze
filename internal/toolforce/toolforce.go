@@ -12,7 +12,7 @@ import (
 // noForcedTool lists model prefixes that reject tool_choice type "tool" with a
 // 400 (Sonnet, Opus and Fable 5.5). Haiku 5.5 and older accept the forced call.
 // This is the only place the list lives.
-var noForcedTool = []string{"claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5"}
+var noForcedTool = []string{"claude-sonnet-5-6", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5"}
 
 // Rejects reports whether model refuses a forced tool_choice.
 func Rejects(model string) bool {

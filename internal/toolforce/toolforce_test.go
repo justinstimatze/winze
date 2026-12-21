@@ -35,7 +35,7 @@ func TestForcedKeepsTheForcedCallOnHaiku(t *testing.T) {
 }
 
 func TestForcedUsesAStrictAutoToolOnFiveFiveModels(t *testing.T) {
-	for _, m := range []string{"claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-2"} {
+	for _, m := range []string{"claude-sonnet-5-6", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-2"} {
 		orig := params(m)
 		shared := orig.Tools[0].OfTool
 		p := orig
