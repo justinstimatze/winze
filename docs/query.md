@@ -33,13 +33,13 @@ corpus — it is the read side of the split-CLAUDE.md docs (see
 
 ## The index cache
 
-> **This is a stopgap, and it is scheduled for deletion.** It was built on a
-> stale claim in `internal/defndb`'s package doc that defn was Dolt-backed and
-> too heavy to link. defn has since moved to SQLite and links in 0.859s, and its
-> `db` API is a superset of what `defndb` hand-rolls. `cache.go` and `codec.go`
-> come out once the defn-side index fix lands — see
-> [docs/defn-migration.md](defn-migration.md). What is worth keeping from this
-> section is the *measurements*, which transfer to whatever backs the index.
+> **Removed 2026-08-02 (`7d04b62`).** This cache was a stopgap built on a stale
+> claim in `internal/defndb`'s package doc that defn was Dolt-backed and too heavy
+> to link. defn moved to SQLite, and `internal/defndb` is now a thin defn SQL
+> client; `cache.go`, `codec.go` and `cache_test.go` are gone. See
+> [docs/defn-migration.md](defn-migration.md). This section is kept for its
+> *measurements*, which transfer to whatever backs the index, and describes the
+> cache in the past tense from here on.
 
 Every winze CLI invocation is a fresh process, so nothing survived between
 queries: a `--claims` lookup reparsed the whole corpus, every time. On a small
@@ -103,7 +103,7 @@ so changing it needs only a version bump.
 ### Correctness
 
 A stale index that silently answers with old content is worse than a slow one,
-because the caller cannot tell. `internal/defndb/cache_test.go` asserts the
+because the caller cannot tell. `internal/defndb/cache_test.go` (deleted in `7d04b62`) asserted the
 cached index is byte-identical to the uncached one across every mutation the
 corpus undergoes — edits (including same-size edits), additions, deletions, role
 types added in another file, unparseable files mid-edit — and that corruption,

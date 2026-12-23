@@ -1,6 +1,6 @@
 # winze as a Hermes memory provider
 
-`winze_provider.py` implements the `MemoryProvider` ABC from
+`__init__.py` implements the `MemoryProvider` ABC from
 [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent), so a
 Hermes agent can use a winze corpus as its long-term memory.
 
@@ -52,7 +52,7 @@ itself.
 
 ## Conformance
 
-`winze_provider.py` falls back to `MemoryProvider = object` when Hermes is not
+`__init__.py` falls back to `MemoryProvider = object` when Hermes is not
 importable, so it loads and smoke-tests on a machine with no Hermes at all.
 That fallback means nothing in this repo enforces the contract — abstractness
 is not checked and neither are signatures.
