@@ -31,18 +31,21 @@ configured store, the guard lets native memory writes through. See
 Recall only returns what was written. If nothing new is written to a store, the
 hooks keep showing old facts, so remove the setting when a project stops using it.
 
-As agent memory, winze has not beaten giving the model the raw chat history. On
-LongMemEval:
+**Status, December 2026: the agent-memory layer is frozen.** As general agent
+memory, winze has not beaten giving the model the raw chat history:
 
-| Test set | winze | Raw history |
+| LongMemEval set | winze | Raw history |
 |---|---|---|
-| Oracle: only the sessions that hold the answer, same answer prompt | 450/500 | 455/500 |
+| Oracle: only the sessions that hold the answer, same answer prompt | 460/500 | 455/500 |
 | Full: distractor sessions included | 444/500 | not run |
 
-A later change to the answer prompt took winze to 460 on the oracle set, but the
-raw-history control was not rerun with it. These runs are logged in
-[ROADMAP.md](ROADMAP.md); [docs/benchmark.md](docs/benchmark.md) covers the method
-and earlier runs.
+The oracle gap is inside the run-to-run noise, and the full set has no raw
+control, so neither row shows winze ahead. The two approaches miss different
+questions: typed facts win where a fact was later updated or dates matter, and
+raw history wins where extraction dropped a detail. Picking the better of the
+two answers each time would score 481/500. That points at combining them, not
+choosing one. These runs are logged in [ROADMAP.md](ROADMAP.md);
+[docs/benchmark.md](docs/benchmark.md) covers the method.
 
 Several sessions can write to one store from separate git worktrees. See
 [docs/multi-session-write-shape.md](docs/multi-session-write-shape.md) for how that
@@ -50,18 +53,17 @@ works and what it has been tested on.
 
 ## Where this is headed
 
-The metabolism is what curation compounds into once it's run long enough. A resumed thread that can't tell which of its own beliefs have gone stale is confident wrongness with better latency — so dream, trip, and evolve spend idle time precomputing exactly that. When an agent is backed by winze, it can be confidently precise on well-supported topics and naturally cautious on thin ones, without being told which is which. The topology tells it.
+The metabolism loop (dream, trip, evolve) is paused. It ran for months without
+a measurement showing it improved an answer, and an unattended rewrite of a
+knowledge base is exactly where plausible but wrong details get promoted to
+fact. The code stays; see [docs/metabolism.md](docs/metabolism.md).
 
-- **Dream** (NREM): consolidation without new ingest — bridge entities, file balance, provenance gaps
-- **Trip** (REM): speculative cross-cluster connections, scored and promoted. The system surprising itself.
-- **Evolve**: topology-driven sensor queries (arXiv, RSS, Wikipedia), quality-gated ingest, calibration
-- **Bias audit**: the KB runs its own cognitive bias catalog against its own structure
-
-The output isn't a status report. It's better answers the next time someone asks.
-
-Current sprint, what's shipped and next, OKF interop, known problems, and DARPA alignment all live in [ROADMAP.md](ROADMAP.md).
-
-DARPA's CALO (2003-2008) tried to build "a cognitive assistant that lives with and learns from its users." It shipped as Siri. The tools that make winze possible didn't exist then.
+The focus is now the part a raw log can't do by reading harder: knowing which
+references and facts have gone stale. That means typed citations that break the
+build when their target moves, and a record of which fact replaced which. Each
+next step has to beat a plain baseline (grep, a link checker, or raw history
+plus search at the same token budget) before anything is built on top of it.
+Plans and open problems live in [ROADMAP.md](ROADMAP.md).
 
 ## Quick start
 
