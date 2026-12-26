@@ -25,9 +25,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          pr=$(gh pr list --repo "$REPO" --head "$BRANCH" --state open --json number,title --jq '.[0] // empty')
+          # A fork can use the same branch name, so take only Dependabot's own PR at the commit CI passed.
+          pr=$(gh pr list --repo "$REPO" --head "$BRANCH" --author app/dependabot --state open --json number,title,isCrossRepository,headRefOid \
+            --jq '[.[] | select((.isCrossRepository | not) and .headRefOid == env.HEAD_SHA)][0] // empty')
           [ -n "$pr" ] || { echo "no open PR for $BRANCH"; exit 0; }
           num=$(echo "$pr" | jq -r .number); title=$(echo "$pr" | jq -r .title)
           read -r fmaj fmin tmaj tmin < <(echo "$title" | sed -nE 's/.* from [^0-9]*([0-9]+)\.([0-9]+).* to [^0-9]*([0-9]+)\.([0-9]+).*/\1 \2 \3 \4/p') || true
@@ -36,5 +39,5 @@ jobs:
             echo "major bump, left for review: $title"; exit 0
           fi
           echo "merging #$num: $title"
-          gh pr merge "$num" --repo "$REPO" --squash --delete-branch --auto \
-            || gh pr merge "$num" --repo "$REPO" --squash --delete-branch
+          gh pr merge "$num" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA" --delete-branch --auto \
+            || gh pr merge "$num" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA" --delete-branch
