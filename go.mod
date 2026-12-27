@@ -9,7 +9,7 @@ require (
 	github.com/justinstimatze/defn v0.26.98
 	github.com/justinstimatze/gozim v0.2.5
 	github.com/justinstimatze/onsetter v0.10.3
-	github.com/mark3labs/mcp-go v1.8.0
+	github.com/mark3labs/mcp-go v1.10.0
 	golang.org/x/tools v0.54.0
 	gopkg.in/yaml.v2 v2.4.0
 )
@@ -90,6 +90,7 @@ require (
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.27.0 // indirect
+	golang.org/x/time v0.15.0 // indirect
 	google.golang.org/protobuf v1.36.11 // indirect
 	modernc.org/libc v1.80.1 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
